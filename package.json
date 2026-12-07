@@ -1,0 +1,51 @@
+{
+  "name": "balance-milliot",
+  "version": "1.0.0",
+  "description": "Lecture du poids de la balance Milliot sur Windows",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win nsis",
+    "release": "electron-builder --win nsis --publish always"
+  },
+  "dependencies": {
+    "serialport": "^12.0.0",
+    "electron-updater": "^6.3.0"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "fr.vithusan.balance",
+    "productName": "Balance Milliot",
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer.js",
+      "index.html",
+      "style.css",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Balance Milliot"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "Vithusan93",
+      "repo": "balance-milliot",
+      "releaseType": "release"
+    }
+  },
+  "author": "Vithusan",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Vithusan93/balance-milliot.git"
+  }
+}

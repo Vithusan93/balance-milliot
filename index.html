@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'" />
+  <title>Balance Milliot</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Balance Milliot</h1>
+    <div class="droite"><span id="version"></span> <span id="statut" class="pastille off">Déconnectée</span></div>
+  </header>
+
+  <section class="carte">
+    <h2>1. Connexion</h2>
+    <p id="maj" class="aide"></p>
+    <div class="ligne">
+      <label>Port
+        <select id="port"></select>
+      </label>
+      <button id="actualiser" class="secondaire" title="Actualiser la liste">↻</button>
+      <label>Vitesse
+        <select id="baud">
+          <option>1200</option><option>2400</option><option>4800</option>
+          <option selected>9600</option><option>19200</option><option>38400</option>
+        </select>
+      </label>
+      <label>Bits
+        <select id="bits"><option>7</option><option selected>8</option></select>
+      </label>
+      <label>Parité
+        <select id="parite">
+          <option value="none" selected>Aucune</option>
+          <option value="even">Paire</option>
+          <option value="odd">Impaire</option>
+        </select>
+      </label>
+      <label>Stop
+        <select id="stop"><option selected>1</option><option>2</option></select>
+      </label>
+      <button id="connecter">Connecter</button>
+      <label class="case"><input type="checkbox" id="autoConnexion" checked /> Se connecter tout seul au démarrage</label>
+    </div>
+  </section>
+
+  <section class="carte poids">
+    <h2>2. Poids</h2>
+    <div id="poids">– – –</div>
+    <div id="detail">En attente de données de la balance…</div>
+  </section>
+
+  <section class="carte">
+    <h2>3. Demande de poids (si la balance n'envoie rien toute seule)</h2>
+    <div class="ligne">
+      <label>Commande (hexadécimal)
+        <input id="commande" value="05" placeholder="ex : 05 ou 57 0D 0A" />
+      </label>
+      <button id="envoyer" class="secondaire">Envoyer une fois</button>
+      <label class="case"><input type="checkbox" id="auto" /> Toutes les 500 ms</label>
+    </div>
+    <p class="aide">05 = ENQ, 57 0D 0A = « W » + retour à la ligne. Demandez au support Milliot la commande exacte du modèle JPP-N-15.</p>
+  </section>
+
+  <section class="carte">
+    <h2>4. Données reçues <button id="effacer" class="secondaire petit">Effacer</button></h2>
+    <pre id="journal"></pre>
+  </section>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
