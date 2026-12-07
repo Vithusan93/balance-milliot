@@ -1,7 +1,8 @@
+:root { --accent: #1d4ed8; --accent-clair: #3b82f6; --accent-fond: #dbeafe; }
 * { box-sizing: border-box; }
 body { margin: 0; padding: 16px; font-family: "Segoe UI", system-ui, sans-serif; background: #f3f4f6; color: #111827; }
 header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-h1 { margin: 0; font-size: 22px; color: #c2410c; }
+h1 { margin: 0; font-size: 22px; color: var(--accent); }
 h2 { margin: 0 0 10px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
 .carte { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
 .ligne { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
@@ -10,7 +11,7 @@ label.case { flex-direction: row; align-items: center; font-size: 14px; color: #
 select, input { padding: 7px 8px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; }
 #port { min-width: 220px; }
 #commande { width: 160px; font-family: Consolas, monospace; }
-button { padding: 8px 14px; border: none; border-radius: 6px; background: #c2410c; color: #fff; font-weight: 600; cursor: pointer; }
+button { padding: 8px 14px; border: none; border-radius: 6px; background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; }
 button.secondaire { background: #fff; color: #111827; border: 1px solid #d1d5db; }
 button.petit { padding: 2px 8px; font-size: 12px; font-weight: normal; }
 .pastille { padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; }
@@ -29,7 +30,7 @@ button.petit { padding: 2px 8px; font-size: 12px; font-weight: normal; }
 .cache { display: none !important; }
 .fond { position: fixed; inset: 0; background: rgba(17, 24, 39, .55); display: flex; align-items: center; justify-content: center; padding: 20px; animation: apparaitre .2s ease-out; z-index: 10; }
 .boite { width: 100%; max-width: 440px; background: #fff; border-radius: 16px; padding: 28px 26px 22px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,.25); animation: monter .25s ease-out; }
-.icone { width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 50%; background: #ffedd5; color: #c2410c; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 700; }
+.icone { width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 50%; background: var(--accent-fond); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 700; }
 .icone.succes { background: #dcfce7; color: #15803d; }
 .icone.erreur { background: #fee2e2; color: #b91c1c; }
 .icone.tourne { animation: tourner 1.2s linear infinite; }
@@ -40,11 +41,11 @@ button.petit { padding: 2px 8px; font-size: 12px; font-weight: normal; }
 .boutons button { flex: 1; padding: 11px 14px; font-size: 15px; border-radius: 8px; }
 .progression { margin: 4px 0 18px; }
 .barre { height: 12px; background: #f3f4f6; border-radius: 999px; overflow: hidden; }
-.remplissage { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #ea580c, #c2410c, #ea580c); background-size: 200% 100%; transition: width .3s ease; animation: briller 1.5s linear infinite; }
+.remplissage { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--accent-clair), var(--accent), var(--accent-clair)); background-size: 200% 100%; transition: width .3s ease; animation: briller 1.5s linear infinite; }
 .chiffres { display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px; color: #6b7280; font-variant-numeric: tabular-nums; }
-#majPourcent { font-weight: 700; color: #c2410c; }
+#majPourcent { font-weight: 700; color: var(--accent); }
 .chargement { display: flex; gap: 8px; justify-content: center; margin: 6px 0 18px; }
-.chargement span { width: 12px; height: 12px; border-radius: 50%; background: #c2410c; animation: rebond 1s ease-in-out infinite; }
+.chargement span { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); animation: rebond 1s ease-in-out infinite; }
 .chargement span:nth-child(2) { animation-delay: .15s; }
 .chargement span:nth-child(3) { animation-delay: .3s; }
 @keyframes apparaitre { from { opacity: 0; } to { opacity: 1; } }
@@ -53,3 +54,14 @@ button.petit { padding: 2px 8px; font-size: 12px; font-weight: normal; }
 @keyframes briller { from { background-position: 200% 0; } to { background-position: 0 0; } }
 @keyframes rebond { 0%, 80%, 100% { transform: scale(.6); opacity: .5; } 40% { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+footer { text-align: center; font-size: 12px; color: #9ca3af; padding: 6px 0 2px; }
+
+/* ---------- Choix de la couleur ---------- */
+.boite.large { max-width: 640px; }
+.nuancier { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 0 18px; max-height: 360px; overflow-y: auto; padding: 2px; }
+.pastille-couleur { display: flex; align-items: center; gap: 8px; padding: 8px; background: #fff; color: #111827; border: 2px solid #e5e7eb; border-radius: 10px; font-weight: 500; font-size: 13px; text-align: left; }
+.pastille-couleur:hover { border-color: var(--a); }
+.pastille-couleur.choisie { border-color: var(--a); box-shadow: 0 0 0 2px var(--a) inset; }
+.pastille-couleur .rond { flex: none; width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg, var(--l), var(--a)); }
+.pastille-couleur .nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

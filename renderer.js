@@ -1,5 +1,82 @@
 // Fenêtre : choix du port, affichage du poids en direct
 const $ = (id) => document.getElementById(id);
+
+// ---------- Couleurs du logiciel (chaque client choisit la sienne) ----------
+const COULEURS = [
+  { nom: "Bleu océan", accent: "#1d4ed8", clair: "#3b82f6", fond: "#dbeafe" },
+  { nom: "Bleu nuit", accent: "#1e3a8a", clair: "#2563eb", fond: "#e0e7ff" },
+  { nom: "Indigo", accent: "#4338ca", clair: "#6366f1", fond: "#e0e7ff" },
+  { nom: "Violet", accent: "#6d28d9", clair: "#8b5cf6", fond: "#ede9fe" },
+  { nom: "Prune", accent: "#86198f", clair: "#c026d3", fond: "#fae8ff" },
+  { nom: "Framboise", accent: "#be123c", clair: "#e11d48", fond: "#ffe4e6" },
+  { nom: "Rouge", accent: "#b91c1c", clair: "#ef4444", fond: "#fee2e2" },
+  { nom: "Orange", accent: "#c2410c", clair: "#ea580c", fond: "#ffedd5" },
+  { nom: "Ambre", accent: "#b45309", clair: "#f59e0b", fond: "#fef3c7" },
+  { nom: "Vert forêt", accent: "#15803d", clair: "#22c55e", fond: "#dcfce7" },
+  { nom: "Émeraude", accent: "#047857", clair: "#10b981", fond: "#d1fae5" },
+  { nom: "Turquoise", accent: "#0f766e", clair: "#14b8a6", fond: "#ccfbf1" },
+  { nom: "Cyan", accent: "#0e7490", clair: "#06b6d4", fond: "#cffafe" },
+  { nom: "Ardoise", accent: "#334155", clair: "#64748b", fond: "#e2e8f0" },
+  { nom: "Noir élégant", accent: "#111827", clair: "#4b5563", fond: "#e5e7eb" },
+  { nom: "Chocolat", accent: "#78350f", clair: "#a16207", fond: "#fef3c7" },
+  { nom: "Bleu ciel", accent: "#0369a1", clair: "#0ea5e9", fond: "#e0f2fe" },
+  { nom: "Bleu roi", accent: "#1e40af", clair: "#3b82f6", fond: "#dbeafe" },
+  { nom: "Lavande", accent: "#7e22ce", clair: "#a855f7", fond: "#f3e8ff" },
+  { nom: "Rose", accent: "#be185d", clair: "#ec4899", fond: "#fce7f3" },
+  { nom: "Corail", accent: "#c2410c", clair: "#fb7185", fond: "#ffe4e6" },
+  { nom: "Bordeaux", accent: "#7f1d1d", clair: "#991b1b", fond: "#fee2e2" },
+  { nom: "Moutarde", accent: "#a16207", clair: "#eab308", fond: "#fef9c3" },
+  { nom: "Vert pomme", accent: "#4d7c0f", clair: "#84cc16", fond: "#ecfccb" },
+  { nom: "Vert olive", accent: "#3f6212", clair: "#65a30d", fond: "#ecfccb" },
+  { nom: "Vert sapin", accent: "#14532d", clair: "#166534", fond: "#dcfce7" },
+  { nom: "Bleu canard", accent: "#115e59", clair: "#0d9488", fond: "#ccfbf1" },
+  { nom: "Pétrole", accent: "#164e63", clair: "#0891b2", fond: "#cffafe" },
+  { nom: "Gris acier", accent: "#475569", clair: "#94a3b8", fond: "#f1f5f9" },
+  { nom: "Taupe", accent: "#57534e", clair: "#a8a29e", fond: "#f5f5f4" },
+  { nom: "Or", accent: "#854d0e", clair: "#ca8a04", fond: "#fef9c3" },
+  { nom: "Aubergine", accent: "#581c87", clair: "#7e22ce", fond: "#f3e8ff" },
+];
+
+function appliquerCouleur(index) {
+  const c = COULEURS[index] ?? COULEURS[0];
+  const racine = document.documentElement.style;
+  racine.setProperty("--accent", c.accent);
+  racine.setProperty("--accent-clair", c.clair);
+  racine.setProperty("--accent-fond", c.fond);
+  document.querySelectorAll(".pastille-couleur").forEach((b, i) => b.classList.toggle("choisie", i === index));
+}
+let couleurChoisie = 0;
+try {
+  couleurChoisie = Number(localStorage.getItem("couleur") ?? 0) || 0;
+} catch {}
+
+function construireNuancier() {
+  const grille = $("nuancier");
+  COULEURS.forEach((c, i) => {
+    const b = document.createElement("button");
+    b.className = "pastille-couleur";
+    b.style.setProperty("--a", c.accent);
+    b.style.setProperty("--l", c.clair);
+    b.title = c.nom;
+    b.innerHTML = `<span class="rond"></span><span class="nom">${c.nom}</span>`;
+    b.addEventListener("click", () => {
+      couleurChoisie = i;
+      appliquerCouleur(i);
+      try {
+        localStorage.setItem("couleur", String(i));
+      } catch {}
+    });
+    grille.appendChild(b);
+  });
+}
+construireNuancier();
+appliquerCouleur(couleurChoisie);
+$("ouvrirCouleurs").addEventListener("click", () => $("fondCouleurs").classList.remove("cache"));
+$("fermerCouleurs").addEventListener("click", () => $("fondCouleurs").classList.add("cache"));
+$("fondCouleurs").addEventListener("click", (e) => {
+  if (e.target.id === "fondCouleurs") $("fondCouleurs").classList.add("cache");
+});
+
 let connecte = false;
 let repetition = null;
 

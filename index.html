@@ -9,7 +9,7 @@
 <body>
   <header>
     <h1>Balance Milliot</h1>
-    <div class="droite"><span id="version"></span> <button id="verifierMaj" class="secondaire petit">Rechercher une mise à jour</button> <span id="statut" class="pastille off">Déconnectée</span></div>
+    <div class="droite"><span id="version"></span> <button id="ouvrirCouleurs" class="secondaire petit">🎨 Couleur</button> <button id="verifierMaj" class="secondaire petit">Rechercher une mise à jour</button> <span id="statut" class="pastille off">Déconnectée</span></div>
   </header>
 
   <section class="carte">
@@ -65,6 +65,19 @@
     <h2>4. Données reçues <button id="effacer" class="secondaire petit">Effacer</button></h2>
     <pre id="journal"></pre>
   </section>
+
+  <footer>Design par G. Vithusan</footer>
+
+  <!-- Choix de la couleur -->
+  <div id="fondCouleurs" class="fond cache" role="dialog" aria-modal="true" aria-labelledby="titreCouleurs">
+    <div class="boite large">
+      <div class="icone">🎨</div>
+      <h3 id="titreCouleurs">Choisissez votre couleur</h3>
+      <p>La couleur change tout de suite et reste enregistrée.</p>
+      <div id="nuancier" class="nuancier"></div>
+      <div class="boutons"><button id="fermerCouleurs">Terminé</button></div>
+    </div>
+  </div>
 
   <!-- Fenêtre de mise à jour -->
   <div id="fond" class="fond cache" role="dialog" aria-modal="true" aria-labelledby="majTitre">
