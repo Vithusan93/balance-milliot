@@ -11,17 +11,17 @@ Le logiciel se met ensuite à jour tout seul.
 
 ## Publier une mise à jour
 1. Modifier le code.
-2. Changer `"version"` dans `package.json` (ex. `1.0.1`).
+2. Changer `"version"` dans `package.json` (ex. `1.0.0` → `1.0.1`).
 3. Dans le terminal :
    ```
    git add .
    git commit -m "Version 1.0.1"
-   git tag v1.0.1
    git push
-   git push --tags
    ```
 4. GitHub fabrique l'installateur (onglet **Actions**, 5 à 10 minutes) et le publie dans **Releases**.
 5. Les logiciels déjà installés le téléchargent et l'installent à leur prochaine fermeture.
+
+Si le numéro de version n'a pas changé, GitHub ne publie rien.
 
 ## Développer
 ```
