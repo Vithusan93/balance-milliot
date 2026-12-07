@@ -88,23 +88,70 @@ ipcMain.handle("ecrire", async (_e, hex) => {
 
 ipcMain.handle("version", () => app.getVersion());
 
-// Mises à jour automatiques : vérifie sur GitHub au démarrage, puis toutes les 4 heures.
-// La nouvelle version s'installe quand on ferme le logiciel.
-function verifierMisesAJour() {
-  if (!app.isPackaged) return; // pas pendant le développement (npm start)
-  autoUpdater.checkForUpdates().catch((err) => envoyer("maj", "Vérification impossible : " + err.message));
+// ---------- Mises à jour : le client décide ----------
+// Rien n'est téléchargé ni installé sans son accord.
+autoUpdater.autoDownload = false;
+autoUpdater.autoInstallOnAppQuit = true; // seulement pour une version déjà acceptée et téléchargée
+let verificationManuelle = false;
+
+function texteNotes(notes) {
+  if (!notes) return "";
+  const brut = Array.isArray(notes) ? notes.map((n) => n.note || "").join("\n") : String(notes);
+  return brut.replace(/<[^>]+>/g, "").trim();
 }
-autoUpdater.on("update-available", (info) => envoyer("maj", `Nouvelle version ${info.version} en téléchargement…`));
-autoUpdater.on("update-downloaded", (info) =>
-  envoyer("maj", `Version ${info.version} prête : elle s'installera à la fermeture du logiciel.`)
+
+function verifierMisesAJour(manuelle = false) {
+  if (!app.isPackaged) {
+    if (manuelle) envoyer("maj", { etape: "dev" });
+    return;
+  }
+  verificationManuelle = manuelle;
+  autoUpdater.checkForUpdates().catch(() => {});
+}
+
+autoUpdater.on("checking-for-update", () => {
+  if (verificationManuelle) envoyer("maj", { etape: "verification" });
+});
+autoUpdater.on("update-available", (info) =>
+  envoyer("maj", {
+    etape: "disponible",
+    version: info.version,
+    actuelle: app.getVersion(),
+    notes: texteNotes(info.releaseNotes),
+  })
 );
-autoUpdater.on("error", (err) => envoyer("maj", "Mise à jour impossible : " + err.message));
+autoUpdater.on("update-not-available", () => {
+  if (verificationManuelle) envoyer("maj", { etape: "a-jour", version: app.getVersion() });
+});
+autoUpdater.on("download-progress", (p) =>
+  envoyer("maj", {
+    etape: "telechargement",
+    pourcent: p.percent,
+    recu: p.transferred,
+    total: p.total,
+    vitesse: p.bytesPerSecond,
+  })
+);
+autoUpdater.on("update-downloaded", (info) => envoyer("maj", { etape: "prete", version: info.version }));
+autoUpdater.on("error", (err) => {
+  if (verificationManuelle || autoUpdater.isUpdaterActive()) {
+    envoyer("maj", { etape: "erreur", message: err.message });
+  }
+});
+
+ipcMain.handle("maj-verifier", () => verifierMisesAJour(true));
+ipcMain.handle("maj-telecharger", () => autoUpdater.downloadUpdate().catch(() => {}));
+ipcMain.handle("maj-installer", async () => {
+  if (port && port.isOpen) await new Promise((ok) => port.close(() => ok()));
+  autoUpdater.quitAndInstall(false, true);
+});
 
 app.whenReady().then(() => {
   creerFenetre();
-  verifierMisesAJour();
-  setInterval(verifierMisesAJour, 4 * 60 * 60 * 1000);
+  setTimeout(() => verifierMisesAJour(false), 3000);
+  setInterval(() => verifierMisesAJour(false), 4 * 60 * 60 * 1000);
 });
+
 app.on("window-all-closed", () => {
   if (port && port.isOpen) port.close();
   app.quit();

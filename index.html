@@ -9,12 +9,11 @@
 <body>
   <header>
     <h1>Balance Milliot</h1>
-    <div class="droite"><span id="version"></span> <span id="statut" class="pastille off">Déconnectée</span></div>
+    <div class="droite"><span id="version"></span> <button id="verifierMaj" class="secondaire petit">Rechercher une mise à jour</button> <span id="statut" class="pastille off">Déconnectée</span></div>
   </header>
 
   <section class="carte">
     <h2>1. Connexion</h2>
-    <p id="maj" class="aide"></p>
     <div class="ligne">
       <label>Port
         <select id="port"></select>
@@ -66,6 +65,22 @@
     <h2>4. Données reçues <button id="effacer" class="secondaire petit">Effacer</button></h2>
     <pre id="journal"></pre>
   </section>
+
+  <!-- Fenêtre de mise à jour -->
+  <div id="fond" class="fond cache" role="dialog" aria-modal="true" aria-labelledby="majTitre">
+    <div class="boite">
+      <div id="majIcone" class="icone">⬆</div>
+      <h3 id="majTitre"></h3>
+      <p id="majTexte"></p>
+      <pre id="majNotes" class="cache"></pre>
+      <div id="majProgression" class="progression cache">
+        <div class="barre"><div id="majBarre" class="remplissage"></div></div>
+        <div class="chiffres"><span id="majPourcent">0 %</span><span id="majDetail"></span></div>
+      </div>
+      <div id="majChargement" class="chargement cache"><span></span><span></span><span></span></div>
+      <div id="majBoutons" class="boutons"></div>
+    </div>
+  </div>
 
   <script src="renderer.js"></script>
 </body>

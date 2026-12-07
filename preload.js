@@ -11,5 +11,8 @@ contextBridge.exposeInMainWorld("balance", {
   surEtat: (fn) => ipcRenderer.on("etat", (_e, t) => fn(t)),
   version: () => ipcRenderer.invoke("version"),
   surMaj: (fn) => ipcRenderer.on("maj", (_e, t) => fn(t)),
+  majVerifier: () => ipcRenderer.invoke("maj-verifier"),
+  majTelecharger: () => ipcRenderer.invoke("maj-telecharger"),
+  majInstaller: () => ipcRenderer.invoke("maj-installer"),
   surErreur: (fn) => ipcRenderer.on("erreur", (_e, t) => fn(t)),
 });

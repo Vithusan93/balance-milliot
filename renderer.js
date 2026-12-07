@@ -119,7 +119,86 @@ window.balance.surEtat((etat) => {
 });
 window.balance.surErreur((msg) => journal("Erreur : " + msg));
 
-window.balance.surMaj((texte) => ($("maj").textContent = texte));
+// ---------- Fenêtre de mise à jour ----------
+const taille = (o) => (o >= 1048576 ? (o / 1048576).toFixed(1) + " Mo" : Math.round(o / 1024) + " Ko");
+
+function fenetreMaj({ icone = "⬆", style = "", titre, texte = "", notes = "", progression = false, chargement = false, boutons = [] }) {
+  $("fond").classList.remove("cache");
+  $("majIcone").textContent = icone;
+  $("majIcone").className = "icone " + style;
+  $("majTitre").textContent = titre;
+  $("majTexte").textContent = texte;
+  $("majNotes").textContent = notes;
+  $("majNotes").classList.toggle("cache", !notes);
+  $("majProgression").classList.toggle("cache", !progression);
+  $("majChargement").classList.toggle("cache", !chargement);
+  const zone = $("majBoutons");
+  zone.innerHTML = "";
+  for (const b of boutons) {
+    const bouton = document.createElement("button");
+    bouton.textContent = b.texte;
+    if (b.secondaire) bouton.className = "secondaire";
+    bouton.addEventListener("click", b.action);
+    zone.appendChild(bouton);
+  }
+  zone.querySelector("button:last-child")?.focus();
+}
+const fermerMaj = () => $("fond").classList.add("cache");
+
+window.balance.surMaj((m) => {
+  if (m.etape === "verification") {
+    fenetreMaj({ icone: "↻", style: "tourne", titre: "Recherche de mise à jour…", texte: "Un instant, on vérifie s'il existe une nouvelle version.", chargement: true });
+  } else if (m.etape === "a-jour") {
+    fenetreMaj({ icone: "✓", style: "succes", titre: "Vous êtes à jour", texte: `Vous avez la dernière version (v${m.version}).`, boutons: [{ texte: "OK", action: fermerMaj }] });
+  } else if (m.etape === "dev") {
+    fenetreMaj({ icone: "ℹ", titre: "Mode développement", texte: "Les mises à jour ne fonctionnent que dans la version installée.", boutons: [{ texte: "OK", action: fermerMaj }] });
+  } else if (m.etape === "disponible") {
+    fenetreMaj({
+      titre: "Nouvelle version disponible",
+      texte: `La version ${m.version} est disponible (vous avez la ${m.actuelle}). Voulez-vous l'installer ?`,
+      notes: m.notes,
+      boutons: [
+        { texte: "Plus tard", secondaire: true, action: fermerMaj },
+        {
+          texte: "Installer",
+          action: () => {
+            fenetreMaj({ icone: "⬇", titre: "Téléchargement en cours…", texte: "Vous pouvez continuer à peser pendant le téléchargement.", progression: true });
+            $("majBarre").style.width = "0%";
+            $("majPourcent").textContent = "0 %";
+            $("majDetail").textContent = "";
+            window.balance.majTelecharger();
+          },
+        },
+      ],
+    });
+  } else if (m.etape === "telechargement") {
+    if ($("fond").classList.contains("cache")) return;
+    const p = Math.round(m.pourcent);
+    $("majBarre").style.width = p + "%";
+    $("majPourcent").textContent = p + " %";
+    $("majDetail").textContent = `${taille(m.recu)} / ${taille(m.total)} · ${taille(m.vitesse)}/s`;
+  } else if (m.etape === "prete") {
+    fenetreMaj({
+      icone: "✓",
+      style: "succes",
+      titre: "Mise à jour prête",
+      texte: `La version ${m.version} est téléchargée. Redémarrer maintenant pour l'installer ? Sinon, elle s'installera à la prochaine fermeture du logiciel.`,
+      boutons: [
+        { texte: "Plus tard", secondaire: true, action: fermerMaj },
+        {
+          texte: "Redémarrer",
+          action: () => {
+            fenetreMaj({ icone: "↻", style: "tourne", titre: "Installation…", texte: "Le logiciel va se fermer et se rouvrir tout seul.", chargement: true });
+            window.balance.majInstaller();
+          },
+        },
+      ],
+    });
+  } else if (m.etape === "erreur") {
+    fenetreMaj({ icone: "!", style: "erreur", titre: "Mise à jour impossible", texte: "Vérifiez la connexion Internet, puis réessayez plus tard.", notes: m.message, boutons: [{ texte: "Fermer", action: fermerMaj }] });
+  }
+});
+$("verifierMaj").addEventListener("click", () => window.balance.majVerifier());
 window.balance.version().then((v) => ($("version").textContent = "v" + v));
 
 $("autoConnexion").addEventListener("change", (e) => {
