@@ -120,7 +120,7 @@ window.balance.surEtat((etat) => {
 window.balance.surErreur((msg) => journal("Erreur : " + msg));
 
 // ---------- Fenêtre de mise à jour ----------
-const taille = (o) => (o >= 1048576 ? (o / 1048576).toFixed(1) + " Mo" : Math.round(o / 1024) + " Ko");
+const taille = (o) => (o >= 1048576 ? (o / 1048576).toFixed(1).replace(".", ",") + " Mo" : Math.round(o / 1024) + " Ko");
 
 function fenetreMaj({ icone = "⬆", style = "", titre, texte = "", notes = "", progression = false, chargement = false, boutons = [] }) {
   $("fond").classList.remove("cache");
@@ -162,7 +162,7 @@ window.balance.surMaj((m) => {
         {
           texte: "Installer",
           action: () => {
-            fenetreMaj({ icone: "⬇", titre: "Téléchargement en cours…", texte: "Vous pouvez continuer à peser pendant le téléchargement.", progression: true });
+            fenetreMaj({ icone: "⬇", titre: "Téléchargement en cours…", texte: "Vous pouvez continuer à peser pendant le téléchargement.", progression: true, boutons: [{ texte: "Continuer en arrière-plan", secondaire: true, action: fermerMaj }] });
             $("majBarre").style.width = "0%";
             $("majPourcent").textContent = "0 %";
             $("majDetail").textContent = "";
